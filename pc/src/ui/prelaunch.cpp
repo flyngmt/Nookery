@@ -1,6 +1,7 @@
 #include "acgc/ui/prelaunch.hpp"
 
 #include "acgc/app_info.hpp"
+#include "acgc/data.hpp"
 #include "acgc/settings.hpp"
 #include "acgc/ui/controller_config.hpp"
 #include <borealis/ui/modal.hpp>
@@ -21,6 +22,7 @@
 #include <algorithm>
 #include <atomic>
 #include <exception>
+#include <filesystem>
 #include <memory>
 #include <optional>
 #include <string_view>
@@ -217,6 +219,26 @@ std::optional<DiscVerificationResult> take_finished_disc_verification() {
     sDiscVerificationTask.reset();
     sDiscVerificationModalPushed = false;
     return result;
+}
+
+// Recomp Launcher starts the game without arguments and keeps the player's disc image at
+// rom/AnimalCrossing.iso beside the executable. Returns that path if it should replace the
+// configured one, which is only when the configured image cannot be opened as a supported disc.
+std::string find_bundled_disc(const std::string& configuredPath) {
+    disc::DiscInfo info{};
+    if (!configuredPath.empty() && disc::inspect(configuredPath, info) == disc::ValidationError::Success) {
+        return {};
+    }
+    const auto path = data::base_path_relative(std::filesystem::path("rom") / "AnimalCrossing.iso");
+    std::error_code ec;
+    if (!std::filesystem::is_regular_file(path, ec)) {
+        return {};
+    }
+    auto bundled = borealis::io::fs_path_to_string(path);
+    if (disc::inspect(bundled, info) != disc::ValidationError::Success) {
+        return {};
+    }
+    return bundled;
 }
 
 void begin_update_check() {
@@ -510,6 +532,13 @@ void ensure_prelaunch_initialized() noexcept {
     state.configuredDiscValidation = verification_from_config(settings().backend.discVerification.get());
     state.initialized = true;
     refresh_configured_disc_state();
+    if (!state.configuredDiscCanLaunch) {
+        if (auto bundled = find_bundled_disc(state.configuredDiscPath); !bundled.empty()) {
+            // Only preselects: the choice is saved once verification accepts the image.
+            begin_disc_verification(std::move(bundled));
+            return;
+        }
+    }
     if (!state.configuredDiscPath.empty() && !state.configuredDiscCanLaunch &&
         state.configuredDiscValidation == disc::ValidationError::Unknown) {
         begin_disc_verification(state.configuredDiscPath);
