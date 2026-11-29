@@ -49,6 +49,7 @@
 
 #ifdef TARGET_PC
 #include "kyureki.h"
+#include "pc_mods.h"
 
 extern int g_pc_time_override;
 extern int g_pc_min_override;
@@ -72,7 +73,7 @@ static BOOL l_lbRTC_IsSampled;
  */
 static OSTime lbRTC_GetHardTime() {
 #ifdef TARGET_PC
-  return OSGetSystemTime();
+  return pc_mods_adjust_clock(OSGetSystemTime());
 #else
   return OSGetTime();
 #endif

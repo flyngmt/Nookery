@@ -90,6 +90,17 @@ if (NOT TARGET nlohmann_json::nlohmann_json)
     FetchContent_MakeAvailable(nlohmann_json)
 endif ()
 
+# Luau: embedded scripting runtime for the mod host. Pinned to a release tag.
+set(LUAU_BUILD_CLI OFF CACHE BOOL "" FORCE)
+set(LUAU_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+FetchContent_Declare(luau
+    GIT_REPOSITORY https://github.com/luau-lang/luau.git
+    GIT_TAG 0.744
+    GIT_SHALLOW TRUE
+    EXCLUDE_FROM_ALL
+)
+FetchContent_MakeAvailable(luau)
+
 # Allow mixed C/C++ linkage
 set(CMAKE_C_EXTENSIONS ON)
 set(CMAKE_CXX_EXTENSIONS ON)
@@ -268,6 +279,9 @@ set(PC_SOURCES
     ${PC_ROOT}/src/acgc_legacy_input.cpp
     ${PC_ROOT}/src/acgc_settings.cpp
     ${PC_ROOT}/src/acgc_texture_replacements.cpp
+    ${PC_ROOT}/src/mods/mods.cpp
+    ${PC_ROOT}/src/mods/mods_archive.cpp
+    ${PC_ROOT}/src/mods/mods_clock.c
     ${PC_ROOT}/src/aurora_debug.cpp
     ${PC_ROOT}/src/aurora_main.cpp
     ${PC_ROOT}/src/aurora_mouse_cursor.cpp
@@ -482,6 +496,9 @@ endif ()
 
 target_link_libraries(acgc PRIVATE
     TracyClient
+    Luau.VM
+    Luau.Compiler
+    ZLIB::ZLIB
     nlohmann_json::nlohmann_json
     borealis::cli
     borealis::config

@@ -1,0 +1,9 @@
+{
+  "id": "hello-test",
+  "name": "Hello Test",
+  "description": "Minimal mod: writes one line to the log. Expected: loaded, with the line 'hello-test loaded' in the log.",
+  "version": "0.1.0",
+  "api_version": 1,
+  "entry": "main.luau",
+  "icon": "icon.png"
+}

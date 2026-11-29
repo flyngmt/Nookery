@@ -1,0 +1,9 @@
+{
+  "version": "0.1.0",
+  "entry": "main.luau",
+  "name": "Clock Test",
+  "description": "Shifts the game clock back one hour on load. Expected: the in-game time is one hour behind the system time.",
+  "api_version": 1,
+  "id": "relogio-teste",
+  "icon": "icon.png"
+}

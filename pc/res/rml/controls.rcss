@@ -313,3 +313,39 @@ progress fill {
     background-color: var(--color-dialog-accent);
     border-radius: 4dp;
 }
+
+/* Mods tab: state colors match between the list and the detail view. */
+.group-button.mod-entry {
+    display: flex;
+    align-items: center;
+}
+.mod-icon {
+    flex: 0 0 auto;
+    width: 32dp;
+    height: 32dp;
+    margin-right: 12dp;
+}
+.mod-icon-large {
+    flex: 0 0 auto;
+    width: 64dp;
+    height: 64dp;
+    margin-right: 16dp;
+}
+.mod-state {
+    flex: 0 0 auto;
+    font-family: var(--font-family-icons);
+    font-size: var(--font-size-lg);
+    padding: 0 6dp;
+}
+.mod-state.loaded {
+    color: var(--color-positive);
+}
+.mod-state.failed {
+    color: var(--color-negative);
+}
+.mod-state-label.loaded {
+    color: var(--color-positive);
+}
+.mod-state-label.failed {
+    color: var(--color-negative);
+}
