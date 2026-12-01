@@ -4,6 +4,6 @@
   "name": "Isolated Error",
   "description": "Throws an error at frame 120. Expected: switches to failed at frame 120, and the other mods keep running.",
   "api_version": 1,
-  "id": "erro-isolado",
+  "id": "isolated-error",
   "icon": "icon.png"
 }

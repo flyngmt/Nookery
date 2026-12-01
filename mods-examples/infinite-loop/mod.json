@@ -4,6 +4,6 @@
   "name": "Infinite Loop",
   "description": "Runs an infinite loop every frame. Expected: failed early on, with 'time budget exceeded' in the log, and the game keeps running without freezing.",
   "api_version": 1,
-  "id": "loop-infinito",
+  "id": "infinite-loop",
   "icon": "icon.png"
 }
