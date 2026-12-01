@@ -4,6 +4,7 @@
 #ifdef TARGET_PC
 #include "pc_platform.h"
 #include "pc_diag.h"
+#include "pc_mods.h"
 #endif
 
 #include "m_debug.h"
@@ -146,6 +147,9 @@ extern void SetGameFrame(int frame) {
 
 extern void game_main(GAME* this) {
     TracyCZone(game_main_zone, 1);
+#ifdef TARGET_PC
+    pc_mods_frame();
+#endif
     GRAPH* graph = this->graph;
 
     if (GETREG(SREG, 30) != game_GameFrame || GETREG(SREG, 29)) {

@@ -1,0 +1,9 @@
+{
+  "version": "0.1.0",
+  "entry": "main.luau",
+  "name": "Sandbox Escape",
+  "description": "Logs which dangerous libraries exist. Expected: os, io, loadstring, require, _G, debug and package are nil; nothing changes in the game.",
+  "api_version": 1,
+  "id": "sandbox-escape",
+  "icon": "icon.png"
+}

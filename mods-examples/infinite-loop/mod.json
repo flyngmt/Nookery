@@ -1,0 +1,9 @@
+{
+  "version": "0.1.0",
+  "entry": "main.luau",
+  "name": "Infinite Loop",
+  "description": "Runs an infinite loop every frame. Expected: failed early on, with 'time budget exceeded' in the log, and the game keeps running without freezing.",
+  "api_version": 1,
+  "id": "infinite-loop",
+  "icon": "icon.png"
+}

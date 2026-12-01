@@ -74,6 +74,7 @@ body {
     --color-modified: #009c9b;
     --color-status-bad: #9a7350;
     --color-status-info: #247c9a;
+    --color-negative: #c0392b;
     --color-modal-button: #fff1a8;
     --color-modal-button-text: #4f493d;
     --color-modal-button-text-strong: #4f493d;
@@ -112,6 +113,7 @@ body {
     --color-modified: #5ccfce;
     --color-status-bad: #c9a582;
     --color-status-info: #74bfdc;
+    --color-negative: #ff7b6b;
     --color-modal-button: #ffffff14;
     --color-modal-button-text: #ebe4d1;
     --color-modal-button-text-strong: #222838;

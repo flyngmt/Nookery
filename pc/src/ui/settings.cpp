@@ -13,6 +13,7 @@
 #include "acgc/ui/number_button.hpp"
 #include <borealis/ui/pane.hpp>
 #include "acgc/ui/localization.hpp"
+#include "acgc/mods/mods.hpp"
 
 #include "borealis/io.hpp"
 
@@ -44,6 +45,74 @@ void add_bool(Pane& left, Pane& right, borealis::config::Var<bool>& variable, Rm
                                                               .key = std::move(label),
                                                           })),
                           right, [help = std::move(help)](Pane& pane) { pane.add_text(help); });
+}
+
+// Escapes text for RmlUi markup so names and paths cannot break the markup.
+Rml::String escape_markup(std::string_view text) {
+    std::string escaped;
+    for (char c : text) {
+        switch (c) {
+            case '&': escaped += "&amp;"; break;
+            case '<': escaped += "&lt;"; break;
+            case '>': escaped += "&gt;"; break;
+            case '"': escaped += "&quot;"; break;
+            default: escaped += c; break;
+        }
+    }
+    return escaped;
+}
+
+// RmlUi takes forward slashes in paths.
+std::string forward_slashes(std::string path) {
+    std::replace(path.begin(), path.end(), '\\', '/');
+    return path;
+}
+
+// Loaded and failed use the same tokens in the list and in the detail view.
+const char* mod_state_class(const acgc::mods::ModInfo& mod) {
+    return mod.failed ? "failed" : "loaded";
+}
+
+// Material Symbols glyphs: check_circle (loaded) and error (failed).
+const char* mod_state_glyph(const acgc::mods::ModInfo& mod) {
+    return mod.failed ? "&#xe000;" : "&#xe86c;";
+}
+
+// Detail view for one mod: icon beside the name and state, description below.
+void add_mod_details(Pane& pane, const acgc::mods::ModInfo& mod) {
+    const auto state = localization::get(mod.failed ? "settings.mods.failed" : "settings.mods.loaded");
+    std::string header;
+    if (!mod.iconPath.empty()) {
+        header += fmt::format(R"(<img class="mod-icon-large" src="{}"/>)", escape_markup(forward_slashes(mod.iconPath)));
+    }
+    header += fmt::format(
+        R"(<div style="display: flex; flex-direction: column;"><span>{} v{}</span>)"
+        R"(<div style="display: flex; align-items: center;"><span class="mod-state {}">{}</span>)"
+        R"(<span class="mod-state-label {}">{}</span></div></div>)",
+        escape_markup(mod.displayName), escape_markup(mod.version), mod_state_class(mod), mod_state_glyph(mod),
+        mod_state_class(mod), escape_markup(state));
+    pane.add_rml(fmt::format(R"(<div style="display: flex; align-items: center;">{}</div>)", header));
+    if (!mod.description.empty()) {
+        pane.add_text(mod.description);
+    }
+}
+
+// One clickable entry in the left list: icon on the left, name, state icon on the right.
+void add_mod_entry(Pane& left, Pane& right, const acgc::mods::ModInfo& mod) {
+    auto& button = left.add_group_button({ .text = mod.displayName });
+    auto* root = button.root();
+    auto* doc = root->GetOwnerDocument();
+    root->SetClass("mod-entry", true);
+    if (!mod.iconPath.empty()) {
+        auto* icon = root->InsertBefore(doc->CreateElement("img"), root->GetFirstChild());
+        icon->SetAttribute("src", forward_slashes(mod.iconPath));
+        icon->SetClass("mod-icon", true);
+    }
+    auto* state = root->AppendChild(doc->CreateElement("span"));
+    state->SetClass("mod-state", true);
+    state->SetClass(mod_state_class(mod), true);
+    state->SetInnerRML(mod_state_glyph(mod));
+    left.register_control(button, right, [mod](Pane& pane) { add_mod_details(pane, mod); });
 }
 
 constexpr std::array kUiScales = { 50, 75, 0, 125, 150, 175, 200 };
@@ -661,6 +730,25 @@ SettingsWindow::SettingsWindow()
                  localization::get("settings.gameplay.fast_text_help"));
         add_bool(left, right, current.enhancements.pillarboxNes, localization::get("settings.gameplay.nes_aspect"),
                  localization::get("settings.gameplay.nes_aspect_help"));
+    });
+
+    add_tab(localization::get("settings.tabs.mods"), [this](Rml::Element* content) {
+        auto& left = add_child<Pane>(content, Pane::Type::Controlled);
+        auto& right = add_child<Pane>(content, Pane::Type::Uncontrolled);
+
+        left.add_section(localization::get("settings.mods.section"));
+        left.add_button(localization::get("settings.mods.open")).on_pressed([] { acgc::mods::open_folder(); });
+        left.add_text(localization::get("settings.mods.open_help"));
+
+        const auto mods = acgc::mods::loaded_mods();
+        if (mods.empty()) {
+            right.add_text(localization::get("settings.mods.none"));
+            return;
+        }
+        for (const auto& mod : mods) {
+            add_mod_entry(left, right, mod);
+        }
+        add_mod_details(right, mods.front());
     });
 }
 

@@ -2,6 +2,7 @@
 #include "acgc/ui/menu_bar.hpp"
 #include "acgc/ui/overlay.hpp"
 #include "acgc/ui/localization.hpp"
+#include "acgc/mods/mods.hpp"
 #include "acgc/ui/theme.hpp"
 #include "acgc/ui/touch_controls.hpp"
 #include <borealis/ui/input.hpp>
@@ -87,6 +88,7 @@ bool initialize() noexcept {
         return false;
     }
     localization::load();
+    mods::load();
     if (!borealis::ui::initialize()) {
         return false;
     }
@@ -111,6 +113,7 @@ void shutdown() noexcept {
     sMenuLayer = aurora::input::kInvalidLayerId;
     borealis::ui::shutdown();
     localization::shutdown();
+    mods::shutdown();
     g_pc_paused = 0;
     sWasPausingGame = false;
     sDisplayScale = 0.0f;
